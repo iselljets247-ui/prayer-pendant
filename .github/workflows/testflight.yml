@@ -1,0 +1,37 @@
+name: Upload to TestFlight
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios.zip']
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the iPhone project
+        run: unzip -q ios.zip
+      - name: Pick Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: App Store Connect key
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$P8" > ~/.appstoreconnect/private_keys/AuthKey_$KID.p8
+      - name: Build and upload
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cd ios
+          KEY=~/.appstoreconnect/private_keys/AuthKey_$KID.p8
+          BUILD=$(date +%Y%m%d%H%M)
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
+          xcodebuild -project PrayerPendant.xcodeproj -scheme PrayerPendant -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/PrayerPendant.xcarchive \
+            CURRENT_PROJECT_VERSION=$BUILD $AUTH archive | tail -40
+          test -d build/PrayerPendant.xcarchive
+          xcodebuild -exportArchive -archivePath build/PrayerPendant.xcarchive \
+            -exportOptionsPlist ExportOptions-upload.plist -exportPath build/export $AUTH | tail -40
+          echo "Uploaded build $BUILD. It shows in App Store Connect > Prayer Pendant > TestFlight in about 15 minutes."
