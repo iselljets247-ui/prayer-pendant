@@ -278,7 +278,7 @@ function showRequest(id){
   const draw = () => {
     $('#rcount').textContent = '🙏 Prayed for ' + times(r.count);
     $('#plist').innerHTML = r.prayers.length ? r.prayers.slice().reverse().slice(0,6).map(p => `
-      <div class="prayer"><div class="row"><span class="who">${p.anon ? 'Someone' : esc(p.name || 'Someone')}${!p.anon && p.handle ? ' <span class="handle">'+esc(handleOf(p.handle))+'</span>' : ''}</span><span class="muted">${when(p.at)}</span></div>
+      <div class="prayer"><div class="row"><span class="who">${!p.anon && db.me.photo && ((p.handle && p.handle === db.me.handle) || (!p.handle && p.name === db.me.name)) ? `<img src="${db.me.photo}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''}${p.anon ? 'Someone' : esc(p.name || 'Someone')}${!p.anon && p.handle ? ' <span class="handle">'+esc(handleOf(p.handle))+'</span>' : ''}</span><span class="muted">${when(p.at)}</span></div>
       ${!p.anon && p.loc ? `<div class="muted">Praying from ${esc(p.loc)}</div>` : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}</div>`).join('') + (r.prayers.length > 6 ? `<div class="muted" style="padding-top:8px">+ ${r.prayers.length - 6} more prayers from ${fromCount(r)}</div>` : '')
       : '<div class="muted">Be the first to pray.</div>';
   };
@@ -336,6 +336,9 @@ function showProfile(){
   view.innerHTML = `
     <h2>My profile</h2>
     <div class="card">
+      <div style="text-align:center">${db.me.photo ? `<img class="avbig" src="${db.me.photo}" alt="">` : `<div class="av" style="width:110px;height:110px;margin:6px auto 10px;font-size:38px">${esc(initials(db.me.name))}</div>`}</div>
+      <label>Profile photo</label><input id="mphoto" type="file" accept="image/*">
+      ${db.me.photo ? '<div><button class="count" id="mphotox" style="border:0;margin-top:8px;cursor:pointer">Remove photo</button></div>' : ''}
       <label>Name</label><input id="mname" value="${esc(db.me.name)}">
       <label>Handle</label><input id="mhandle" value="${esc(handleOf(db.me.handle))}" placeholder="@yourname" autocapitalize="none">
       <label>Town</label><input id="mloc" value="${esc(db.me.loc)}" placeholder="City, State">
@@ -353,7 +356,9 @@ function showProfile(){
       <p class="muted">Clears the prayers and counts on this device.</p>
       <button class="ghost small" id="mreset">Reset demo</button>
     </div>`;
-  $('#msave').onclick = () => { db.me = { name: $('#mname').value.trim(), handle: cleanHandle($('#mhandle').value), loc: $('#mloc').value.trim(), anon: $('#manon').checked }; save(); toast('Saved'); showProfile(); };
+  $('#msave').onclick = () => { db.me = { name: $('#mname').value.trim(), handle: cleanHandle($('#mhandle').value), loc: $('#mloc').value.trim(), anon: $('#manon').checked, photo: db.me.photo || '' }; save(); toast('Saved'); showProfile(); };
+  $('#mphoto').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { db.me.photo = await resizePhoto(f); save(); toast('Profile photo saved'); } catch { toast('That photo couldn\u2019t be used'); } showProfile(); };
+  const px = document.getElementById('mphotox'); if (px) px.onclick = () => { db.me.photo = ''; save(); showProfile(); };
   $('#mconn').onclick = async () => { await connectPendant(); showProfile(); };
   $('#mtest').onclick = async () => toast((await lightPendant('test')) ? 'Sent. The pendant should glow.' : 'Connect the pendant first.');
   $('#mreset').onclick = () => { localStorage.removeItem('pp_demo'); location.hash = 'feed'; location.reload(); };
