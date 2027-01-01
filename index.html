@@ -470,6 +470,18 @@ function showProfile(){
       <p class="muted">${(chr||nativeConnected) ? 'Connected and ready.' : 'Not connected. Turn the pendant on, then tap Connect.'}</p>
       <div class="row"><button class="ghost small" id="mconn">${(chr||nativeConnected) ? 'Reconnect' : 'Connect pendant'}</button><button class="ghost small" id="mtest">Test glow</button></div>
     </div>
+    <div class="card" id="wifi">
+      <h3>📶 Put your pendant on Wi-Fi</h3>
+      <p class="muted">On Wi-Fi the pendant works by itself. Plug it into any USB charger, walk away, and it glows whenever someone prays, anywhere in the world. No phone or computer needed nearby.</p>
+      <ol style="padding-left:20px;margin:10px 0;line-height:1.55">
+        <li><b>Plug the pendant into power.</b> If it’s new, or can’t find its Wi-Fi, the little light on the board pulses blue.</li>
+        <li><b>On this phone, open Settings → Wi-Fi</b> and join <b>PrayerPendant-Setup</b>.</li>
+        <li><b>The setup page opens by itself.</b> If it doesn’t, come back here and tap the button below.</li>
+        <li><b>Pick your home Wi-Fi, type its password, and tap Save.</b> The pendant restarts and glows gold once. Rejoin your home Wi-Fi and you’re done.</li>
+      </ol>
+      <a href="http://192.168.4.1/" class="pray" style="display:block;text-align:center;text-decoration:none;padding:14px;border-radius:18px;font-weight:700;font-size:18px">Open the pendant setup page</a>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">This button only works while your phone is joined to PrayerPendant-Setup. Your Wi-Fi password goes straight to the pendant, never to us. Moving to a new home? Plug the pendant in there: if it can’t find its old Wi-Fi, it opens setup again by itself.</p>
+    </div>
     <div class="card warn">
       <h3>Start the demo fresh</h3>
       <p class="muted">Clears the prayers and counts on this device.</p>
